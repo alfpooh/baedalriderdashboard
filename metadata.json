@@ -1,0 +1,5 @@
+{
+  "name": "Coldline Vault",
+  "description": "A resilient, background-capable file transfer manager for Google Cloud Storage Coldline. Features resumable uploads/downloads and archive restoration.",
+  "requestFramePermissions": []
+}
