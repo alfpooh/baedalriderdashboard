@@ -17,15 +17,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "./components/ui/card";
 import { cn } from "./lib/utils";
 
 type OrderStage =
-  | "Received"
-  | "Cooking"
-  | "Ready"
-  | "Assigned"
-  | "Pickup"
-  | "On-Route"
-  | "Delivered";
+  | "접수"
+  | "조리중"
+  | "준비완료"
+  | "배차"
+  | "픽업"
+  | "배달중"
+  | "완료";
 
-type RiderState = "Idle" | "En Route" | "Delivering" | "Break";
+type RiderState = "대기중" | "이동중" | "배달중" | "휴식";
 
 type Order = {
   id: string;
@@ -45,12 +45,12 @@ type Rider = {
   name: string;
   state: RiderState;
   zone: string;
-  vehicle: "Bike" | "Scooter" | "Car";
+  vehicle: "자전거" | "오토바이" | "자동차";
   lastPingMin: number;
   onHandOrders: number;
 };
 
-type IssueSeverity = "Low" | "Medium" | "High" | "Critical";
+type IssueSeverity = "낮음" | "보통" | "높음" | "긴급";
 
 type Issue = {
   id: string;
@@ -59,134 +59,134 @@ type Issue = {
   severity: IssueSeverity;
   owner: string;
   openedMinAgo: number;
-  status: "Open" | "Watching" | "Resolved";
+  status: "진행중" | "모니터링" | "해결됨";
 };
 
 const pipeline: OrderStage[] = [
-  "Received",
-  "Cooking",
-  "Ready",
-  "Assigned",
-  "Pickup",
-  "On-Route",
-  "Delivered",
+  "접수",
+  "조리중",
+  "준비완료",
+  "배차",
+  "픽업",
+  "배달중",
+  "완료",
 ];
 
 const initialOrders: Order[] = [
   {
     id: "ORD-4821",
-    restaurant: "Spice Route Kitchen",
+    restaurant: "마포갈매기",
     items: 5,
-    zone: "Downtown",
-    stage: "Ready",
+    zone: "강남",
+    stage: "준비완료",
     prepMinutes: 18,
     waitMinutes: 4,
     customerEtaMin: 22,
-    openedAt: "2026-02-05T02:30:00Z",
+    openedAt: "2026-02-05T11:30:00+09:00",
   },
   {
     id: "ORD-4822",
-    restaurant: "Green Bowl",
+    restaurant: "설빙 역삼점",
     items: 3,
-    zone: "Waterfront",
-    stage: "Assigned",
+    zone: "여의도",
+    stage: "배차",
     assignedRiderId: "RD-14",
     prepMinutes: 14,
     waitMinutes: 7,
     customerEtaMin: 18,
-    openedAt: "2026-02-05T02:35:00Z",
+    openedAt: "2026-02-05T11:35:00+09:00",
   },
   {
     id: "ORD-4823",
-    restaurant: "Pizza Nova",
+    restaurant: "피자알볼로 신촌점",
     items: 2,
-    zone: "Midtown",
-    stage: "Cooking",
+    zone: "홍대",
+    stage: "조리중",
     prepMinutes: 9,
     waitMinutes: 0,
     customerEtaMin: 32,
-    openedAt: "2026-02-05T02:36:00Z",
+    openedAt: "2026-02-05T11:36:00+09:00",
   },
   {
     id: "ORD-4824",
-    restaurant: "Pho District",
+    restaurant: "하노이의아침",
     items: 4,
-    zone: "Midtown",
-    stage: "On-Route",
+    zone: "홍대",
+    stage: "배달중",
     assignedRiderId: "RD-08",
     prepMinutes: 16,
     waitMinutes: 2,
     customerEtaMin: 9,
-    openedAt: "2026-02-05T02:18:00Z",
+    openedAt: "2026-02-05T11:18:00+09:00",
   },
   {
     id: "ORD-4825",
-    restaurant: "Curry Leaf",
+    restaurant: "커리왕",
     items: 6,
-    zone: "Harbor",
-    stage: "Pickup",
+    zone: "잠실",
+    stage: "픽업",
     assignedRiderId: "RD-22",
     prepMinutes: 20,
     waitMinutes: 5,
     customerEtaMin: 28,
-    openedAt: "2026-02-05T02:28:00Z",
+    openedAt: "2026-02-05T11:28:00+09:00",
   },
   {
     id: "ORD-4826",
-    restaurant: "Sunrise Deli",
+    restaurant: "신선설농탕",
     items: 3,
-    zone: "Downtown",
-    stage: "Received",
+    zone: "강남",
+    stage: "접수",
     prepMinutes: 0,
     waitMinutes: 0,
     customerEtaMin: 35,
-    openedAt: "2026-02-05T02:40:00Z",
+    openedAt: "2026-02-05T11:40:00+09:00",
   },
 ];
 
 const initialRiders: Rider[] = [
   {
     id: "RD-08",
-    name: "Sasha I.",
-    state: "Delivering",
-    zone: "Midtown",
-    vehicle: "Bike",
+    name: "김민수",
+    state: "배달중",
+    zone: "홍대",
+    vehicle: "자전거",
     lastPingMin: 3,
     onHandOrders: 1,
   },
   {
     id: "RD-14",
-    name: "Luis M.",
-    state: "En Route",
-    zone: "Waterfront",
-    vehicle: "Scooter",
+    name: "이준혁",
+    state: "이동중",
+    zone: "여의도",
+    vehicle: "오토바이",
     lastPingMin: 2,
     onHandOrders: 0,
   },
   {
     id: "RD-22",
-    name: "Priya K.",
-    state: "Delivering",
-    zone: "Harbor",
-    vehicle: "Bike",
+    name: "박지현",
+    state: "배달중",
+    zone: "잠실",
+    vehicle: "자전거",
     lastPingMin: 1,
     onHandOrders: 1,
   },
   {
     id: "RD-31",
-    name: "Mina L.",
-    state: "Idle",
-    zone: "Downtown",
-    vehicle: "Car",
+    name: "최영희",
+    state: "대기중",
+    zone: "강남",
+    vehicle: "자동차",
     lastPingMin: 5,
     onHandOrders: 0,
   },
   {
     id: "RD-33",
-    name: "Kai P.",
-    state: "Idle",
-    zone: "Midtown",
-    vehicle: "Bike",
+    name: "정현우",
+    state: "대기중",
+    zone: "홍대",
+    vehicle: "자전거",
     lastPingMin: 4,
     onHandOrders: 0,
   },
@@ -195,48 +195,48 @@ const initialRiders: Rider[] = [
 const initialIssues: Issue[] = [
   {
     id: "INC-104",
-    title: "Prep over SLA (22m) — Spice Route Kitchen",
-    source: "Kitchen",
-    severity: "High",
-    owner: "Ops · Sam",
+    title: "조리 SLA 초과 (22분) — 마포갈매기",
+    source: "주방",
+    severity: "높음",
+    owner: "운영팀 · 김대리",
     openedMinAgo: 12,
-    status: "Open",
+    status: "진행중",
   },
   {
     id: "INC-105",
-    title: "Rider idle 14m in Midtown",
-    source: "Rider RD-33",
-    severity: "Medium",
-    owner: "Dispatch · Mina",
+    title: "라이더 대기 14분 (홍대)",
+    source: "라이더 RD-33",
+    severity: "보통",
+    owner: "배차팀 · 이과장",
     openedMinAgo: 9,
-    status: "Watching",
+    status: "모니터링",
   },
   {
     id: "INC-106",
-    title: "Customer address change — ORD-4824",
-    source: "Customer",
-    severity: "Low",
-    owner: "Support · Lee",
+    title: "고객 주소 변경 — ORD-4824",
+    source: "고객",
+    severity: "낮음",
+    owner: "고객센터 · 박사원",
     openedMinAgo: 6,
-    status: "Open",
+    status: "진행중",
   },
 ];
 
 const stageColors: Record<OrderStage, string> = {
-  "Received": "bg-slate-800/60 text-slate-100",
-  "Cooking": "bg-amber-500/15 text-amber-200 border border-amber-500/40",
-  "Ready": "bg-emerald-500/15 text-emerald-200 border border-emerald-500/40",
-  "Assigned": "bg-blue-500/15 text-blue-200 border border-blue-500/40",
-  "Pickup": "bg-cyan-500/15 text-cyan-100 border border-cyan-500/40",
-  "On-Route": "bg-indigo-500/15 text-indigo-100 border border-indigo-500/40",
-  "Delivered": "bg-slate-700 text-slate-300",
+  "접수": "bg-slate-800/60 text-slate-100",
+  "조리중": "bg-amber-500/15 text-amber-200 border border-amber-500/40",
+  "준비완료": "bg-emerald-500/15 text-emerald-200 border border-emerald-500/40",
+  "배차": "bg-blue-500/15 text-blue-200 border border-blue-500/40",
+  "픽업": "bg-cyan-500/15 text-cyan-100 border border-cyan-500/40",
+  "배달중": "bg-indigo-500/15 text-indigo-100 border border-indigo-500/40",
+  "완료": "bg-slate-700 text-slate-300",
 };
 
 const severityColors: Record<IssueSeverity, string> = {
-  Low: "bg-slate-700 text-slate-100",
-  Medium: "bg-amber-500/20 text-amber-100 border border-amber-400/30",
-  High: "bg-orange-500/20 text-orange-100 border border-orange-400/30",
-  Critical: "bg-red-600/20 text-red-100 border border-red-500/40",
+  "낮음": "bg-slate-700 text-slate-100",
+  "보통": "bg-amber-500/20 text-amber-100 border border-amber-400/30",
+  "높음": "bg-orange-500/20 text-orange-100 border border-orange-400/30",
+  "긴급": "bg-red-600/20 text-red-100 border border-red-500/40",
 };
 
 const nextStage = (stage: OrderStage): OrderStage => {
@@ -244,13 +244,13 @@ const nextStage = (stage: OrderStage): OrderStage => {
   return pipeline[Math.min(idx + 1, pipeline.length - 1)];
 };
 
-const formatMinutes = (min: number) => `${min}m`;
+const formatMinutes = (min: number) => `${min}분`;
 
 const summaryCards = [
-  { label: "Orders in flight", icon: Flame },
-  { label: "Riders active", icon: Truck },
-  { label: "Assignment latency", icon: Clock4 },
-  { label: "Issues open", icon: AlertTriangle },
+  { label: "진행중 주문", icon: Flame },
+  { label: "활동중 라이더", icon: Truck },
+  { label: "배차 대기시간", icon: Clock4 },
+  { label: "미해결 이슈", icon: AlertTriangle },
 ];
 
 const PageTabs: React.FC<{
@@ -258,10 +258,10 @@ const PageTabs: React.FC<{
   onChange: (value: string) => void;
 }> = ({ active, onChange }) => {
   const tabs = [
-    { id: "command", label: "Command Center" },
-    { id: "dispatch", label: "Dispatch Board" },
-    { id: "issues", label: "Issues Desk" },
-    { id: "metrics", label: "Macro Metrics" },
+    { id: "command", label: "관제 센터" },
+    { id: "dispatch", label: "배차 현황" },
+    { id: "issues", label: "이슈 관리" },
+    { id: "metrics", label: "통계 지표" },
   ];
   return (
     <div className="flex gap-2 text-sm">
@@ -335,10 +335,10 @@ const App: React.FC = () => {
   );
 
   const stats = useMemo(() => {
-    const inFlight = orders.filter((o) => o.stage !== "Delivered").length;
-    const activeRiders = riders.filter((r) => r.state !== "Break").length;
+    const inFlight = orders.filter((o) => o.stage !== "완료").length;
+    const activeRiders = riders.filter((r) => r.state !== "휴식").length;
     const assignmentLatencies = orders
-      .filter((o) => ["Ready", "Assigned", "Pickup"].includes(o.stage))
+      .filter((o) => ["준비완료", "배차", "픽업"].includes(o.stage))
       .map((o) => o.waitMinutes);
     const avgLatency =
       assignmentLatencies.reduce((a, b) => a + b, 0) /
@@ -347,7 +347,7 @@ const App: React.FC = () => {
       inFlight,
       activeRiders,
       avgLatency: Math.round(avgLatency),
-      openIssues: issues.filter((i) => i.status !== "Resolved").length,
+      openIssues: issues.filter((i) => i.status !== "해결됨").length,
     };
   }, [orders, riders, issues]);
 
@@ -359,9 +359,9 @@ const App: React.FC = () => {
               ...o,
               assignedRiderId:
                 o.assignedRiderId ||
-                riders.find((r) => r.zone === o.zone && r.state === "Idle")?.id ||
-                riders.find((r) => r.state === "Idle")?.id,
-              stage: "Assigned",
+                riders.find((r) => r.zone === o.zone && r.state === "대기중")?.id ||
+                riders.find((r) => r.state === "대기중")?.id,
+              stage: "배차",
               waitMinutes: o.waitMinutes + 2,
             }
           : o
@@ -369,8 +369,8 @@ const App: React.FC = () => {
     );
     setRiders((prev) =>
       prev.map((r) =>
-        r.state === "Idle"
-          ? { ...r, state: "En Route", onHandOrders: r.onHandOrders + 1 }
+        r.state === "대기중"
+          ? { ...r, state: "이동중", onHandOrders: r.onHandOrders + 1 }
           : r
       )
     );
@@ -382,7 +382,7 @@ const App: React.FC = () => {
         o.id === orderId
           ? {
               ...o,
-              stage: o.stage === "Delivered" ? o.stage : nextStage(o.stage),
+              stage: o.stage === "완료" ? o.stage : nextStage(o.stage),
             }
           : o
       )
@@ -391,19 +391,19 @@ const App: React.FC = () => {
 
   const resolveIssue = (issueId: string) => {
     setIssues((prev) =>
-      prev.map((i) => (i.id === issueId ? { ...i, status: "Resolved" } : i))
+      prev.map((i) => (i.id === issueId ? { ...i, status: "해결됨" } : i))
     );
   };
 
   const ordersByStage = useMemo(() => {
     const grouped: Record<OrderStage, Order[]> = {
-      Received: [],
-      Cooking: [],
-      Ready: [],
-      Assigned: [],
-      Pickup: [],
-      "On-Route": [],
-      Delivered: [],
+      "접수": [],
+      "조리중": [],
+      "준비완료": [],
+      "배차": [],
+      "픽업": [],
+      "배달중": [],
+      "완료": [],
     };
     orders.forEach((o) => grouped[o.stage].push(o));
     return grouped;
@@ -414,19 +414,19 @@ const App: React.FC = () => {
       <aside className="hidden md:flex flex-col w-60 border-r border-slate-800/70 bg-[#0f1629]">
         <div className="px-5 h-16 flex items-center gap-2 border-b border-slate-800/70">
           <div className="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center text-emerald-200 font-semibold">
-            R
+            배
           </div>
           <div>
-            <p className="text-sm text-slate-300">RiderOps</p>
-            <p className="text-xs text-slate-500">Control Tower</p>
+            <p className="text-sm text-slate-300">배달 관제</p>
+            <p className="text-xs text-slate-500">서울 지역</p>
           </div>
         </div>
         <nav className="flex-1 px-4 py-4 space-y-1 text-sm">
           {[
-            { id: "command", label: "Command Center", count: stats.inFlight },
-            { id: "dispatch", label: "Dispatch Board", count: stats.activeRiders },
-            { id: "issues", label: "Issues Desk", count: stats.openIssues },
-            { id: "metrics", label: "Macro Metrics", count: 8 },
+            { id: "command", label: "관제 센터", count: stats.inFlight },
+            { id: "dispatch", label: "배차 현황", count: stats.activeRiders },
+            { id: "issues", label: "이슈 관리", count: stats.openIssues },
+            { id: "metrics", label: "통계 지표", count: 8 },
           ].map((item) => (
             <button
               key={item.id}
@@ -447,12 +447,12 @@ const App: React.FC = () => {
         </nav>
         <div className="p-4 border-t border-slate-800/70 space-y-3">
           <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>Auto-assign</span>
-            <span className="text-emerald-300">ON</span>
+            <span>자동 배차</span>
+            <span className="text-emerald-300">켜짐</span>
           </div>
           <div className="flex items-center gap-2 text-xs text-slate-500">
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            SLA watch enabled
+            SLA 모니터링 활성화
           </div>
         </div>
       </aside>
@@ -464,7 +464,7 @@ const App: React.FC = () => {
               <Button variant="ghost" size="icon" className="border border-slate-800">
                 <Menu className="w-5 h-5" />
               </Button>
-              <span className="font-semibold">RiderOps</span>
+              <span className="font-semibold">배달 관제</span>
             </div>
             <PageTabs active={page} onChange={(v) => setPage(v as any)} />
             <div className="flex items-center gap-2">
@@ -476,7 +476,7 @@ const App: React.FC = () => {
                 <Bell className="w-5 h-5" />
               </Button>
               <Button className="bg-emerald-500 text-black hover:bg-emerald-400">
-                New Rule
+                새 규칙
               </Button>
             </div>
           </div>
@@ -507,7 +507,7 @@ const App: React.FC = () => {
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-semibold text-white">{value}</div>
-                    <div className="text-xs text-emerald-300 mt-1">live</div>
+                    <div className="text-xs text-emerald-300 mt-1">실시간</div>
                   </CardContent>
                 </Card>
               );
@@ -521,11 +521,11 @@ const App: React.FC = () => {
                   <Card className="bg-[#0f1629] border-slate-800/80">
                     <CardHeader className="flex flex-row items-center justify-between pb-3">
                       <CardTitle className="text-base text-slate-200">
-                        Live Pipeline
+                        실시간 주문 현황
                       </CardTitle>
                       <div className="flex items-center gap-2 text-xs text-slate-500">
                         <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                        Updated 10s ago
+                        10초 전 업데이트
                       </div>
                     </CardHeader>
                     <CardContent className="overflow-x-auto pb-4">
@@ -554,48 +554,48 @@ const App: React.FC = () => {
                                     <StageChip stage={order.stage} />
                                   </div>
                                   <div className="text-xs text-slate-400">
-                                    {order.restaurant} · {order.items} items · {order.zone}
+                                    {order.restaurant} · {order.items}개 · {order.zone}
                                   </div>
                                   <div className="flex items-center gap-3 text-[11px] text-slate-300">
                                     <span className="px-2 py-1 rounded bg-slate-800 border border-slate-700">
-                                      Prep {formatMinutes(order.prepMinutes)}
+                                      조리 {formatMinutes(order.prepMinutes)}
                                     </span>
                                     <span className="px-2 py-1 rounded bg-slate-800 border border-slate-700">
-                                      Wait {formatMinutes(order.waitMinutes)}
+                                      대기 {formatMinutes(order.waitMinutes)}
                                     </span>
                                     <span className="px-2 py-1 rounded bg-slate-800 border border-slate-700">
-                                      ETA {formatMinutes(order.customerEtaMin)}
+                                      도착예정 {formatMinutes(order.customerEtaMin)}
                                     </span>
                                   </div>
                                   <div className="flex items-center justify-between">
                                     <div className="text-xs text-slate-500">
-                                      Rider:{" "}
+                                      라이더:{" "}
                                       {order.assignedRiderId ? (
                                         <span className="text-slate-100">
                                           {order.assignedRiderId}
                                         </span>
                                       ) : (
-                                        <span className="text-amber-300">Unassigned</span>
+                                        <span className="text-amber-300">미배차</span>
                                       )}
                                     </div>
                                     <div className="flex gap-2">
-                                      {order.stage !== "Delivered" && (
+                                      {order.stage !== "완료" && (
                                         <Button
                                           variant="secondary"
                                           size="sm"
                                           className="bg-slate-800 text-slate-100 border border-slate-700"
                                           onClick={() => advanceOrder(order.id)}
                                         >
-                                          Advance
+                                          진행
                                         </Button>
                                       )}
-                                      {order.stage === "Ready" && (
+                                      {order.stage === "준비완료" && (
                                         <Button
                                           size="sm"
                                           className="bg-emerald-500 text-black hover:bg-emerald-400"
                                           onClick={() => assignRider(order.id)}
                                         >
-                                          Assign rider
+                                          배차하기
                                         </Button>
                                       )}
                                     </div>
@@ -614,13 +614,13 @@ const App: React.FC = () => {
                   <Card className="bg-[#0f1629] border-slate-800/80">
                     <CardHeader className="pb-3">
                       <CardTitle className="text-base text-slate-200">
-                        Zone Map (mock)
+                        서울 지역 지도
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-3">
                       <div className="aspect-video rounded-lg bg-gradient-to-br from-slate-900 to-slate-800 border border-slate-800 relative overflow-hidden">
                         <div className="absolute inset-0 grid grid-cols-3 grid-rows-2">
-                          {["Downtown", "Midtown", "Waterfront", "Harbor", "Uptown", "East"].map(
+                          {["강남", "홍대", "여의도", "잠실", "신촌", "이태원"].map(
                             (zone, idx) => (
                               <div
                                 key={zone}
@@ -639,10 +639,10 @@ const App: React.FC = () => {
                         </div>
                         <div className="absolute bottom-2 left-2 flex gap-2 text-[10px]">
                           <span className="px-2 py-1 bg-emerald-500/20 text-emerald-100 rounded border border-emerald-400/40">
-                            Delivering
+                            배달중
                           </span>
                           <span className="px-2 py-1 bg-blue-500/20 text-blue-100 rounded border border-blue-400/40">
-                            En Route
+                            이동중
                           </span>
                         </div>
                       </div>
@@ -672,14 +672,14 @@ const App: React.FC = () => {
                   <Card className="bg-[#0f1629] border-slate-800/80">
                     <CardHeader className="pb-3 flex flex-row items-center justify-between">
                       <CardTitle className="text-base text-slate-200">
-                        Issues (priority)
+                        이슈 (우선순위)
                       </CardTitle>
                       <Button
                         size="sm"
                         variant="ghost"
                         className="text-emerald-300 hover:text-white"
                       >
-                        View all
+                        전체보기
                       </Button>
                     </CardHeader>
                     <CardContent className="space-y-3">
@@ -696,27 +696,27 @@ const App: React.FC = () => {
                               </span>
                             </div>
                             <span className="text-[11px] text-slate-400">
-                              {issue.openedMinAgo}m
+                              {issue.openedMinAgo}분 전
                             </span>
                           </div>
                           <div className="flex items-center justify-between text-xs text-slate-400">
                             <span>{issue.owner}</span>
                             <div className="flex gap-2">
-                              {issue.status !== "Resolved" && (
+                              {issue.status !== "해결됨" && (
                                 <Button
                                   size="sm"
                                   variant="secondary"
                                   className="bg-slate-800 text-slate-100 border border-slate-700"
                                   onClick={() => resolveIssue(issue.id)}
                                 >
-                                  Resolve
+                                  해결
                                 </Button>
                               )}
                               <Button
                                 size="sm"
                                 className="bg-amber-500 text-black hover:bg-amber-400"
                               >
-                                Reassign
+                                재배정
                               </Button>
                             </div>
                           </div>
@@ -734,25 +734,25 @@ const App: React.FC = () => {
               <Card className="bg-[#0f1629] border-slate-800/80">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base text-slate-200">
-                    Ready & Unassigned
+                    대기중 및 미배차
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="overflow-x-auto">
                   <table className="min-w-full text-sm">
                     <thead>
                       <tr className="text-left text-slate-400 border-b border-slate-800">
-                        <th className="py-2">Order</th>
-                        <th className="py-2">Restaurant</th>
-                        <th className="py-2">Zone</th>
-                        <th className="py-2">Prep</th>
-                        <th className="py-2">Wait</th>
-                        <th className="py-2">ETA</th>
-                        <th className="py-2">Action</th>
+                        <th className="py-2">주문</th>
+                        <th className="py-2">가게</th>
+                        <th className="py-2">지역</th>
+                        <th className="py-2">조리</th>
+                        <th className="py-2">대기</th>
+                        <th className="py-2">도착예정</th>
+                        <th className="py-2">관리</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800">
                       {orders
-                        .filter((o) => ["Ready", "Assigned", "Pickup"].includes(o.stage))
+                        .filter((o) => ["준비완료", "배차", "픽업"].includes(o.stage))
                         .map((order) => (
                           <tr key={order.id} className="text-slate-200">
                             <td className="py-3 font-semibold">{order.id}</td>
@@ -769,7 +769,7 @@ const App: React.FC = () => {
                                     className="bg-emerald-500 text-black hover:bg-emerald-400"
                                     onClick={() => assignRider(order.id)}
                                   >
-                                    Auto-assign
+                                    자동배차
                                   </Button>
                                 )}
                                 <Button
@@ -778,7 +778,7 @@ const App: React.FC = () => {
                                   className="bg-slate-800 text-slate-100 border border-slate-700"
                                   onClick={() => advanceOrder(order.id)}
                                 >
-                                  Advance
+                                  진행
                                 </Button>
                               </div>
                             </td>
@@ -792,9 +792,9 @@ const App: React.FC = () => {
               <Card className="bg-[#0f1629] border-slate-800/80">
                 <CardHeader className="pb-3 flex flex-row items-center justify-between">
                   <CardTitle className="text-base text-slate-200">
-                    Rider capacity
+                    라이더 현황
                   </CardTitle>
-                  <div className="text-xs text-slate-500">Last ping 5s</div>
+                  <div className="text-xs text-slate-500">5초 전 업데이트</div>
                 </CardHeader>
                 <CardContent className="grid md:grid-cols-3 gap-3">
                   {riders.map((rider) => (
@@ -814,7 +814,7 @@ const App: React.FC = () => {
                         </span>
                       </div>
                       <div className="text-xs text-slate-400">
-                        On-hand orders: {rider.onHandOrders} · Last ping {rider.lastPingMin}m
+                        보유 주문: {rider.onHandOrders}건 · {rider.lastPingMin}분 전 응답
                       </div>
                       <Spark
                         values={[rider.onHandOrders + 1, 2, 3, 1, rider.onHandOrders + 2, 2]}
@@ -832,10 +832,10 @@ const App: React.FC = () => {
               <Card className="bg-[#0f1629] border-slate-800/80">
                 <CardHeader className="pb-3 flex flex-row items-center justify-between">
                   <CardTitle className="text-base text-slate-200">
-                    Incident queue
+                    이슈 대기열
                   </CardTitle>
                   <Button size="sm" className="bg-amber-500 text-black hover:bg-amber-400">
-                    Escalate playbook
+                    에스컬레이션
                   </Button>
                 </CardHeader>
                 <CardContent className="space-y-3">
@@ -850,27 +850,27 @@ const App: React.FC = () => {
                           <div className="text-white font-semibold">{issue.title}</div>
                         </div>
                         <div className="text-xs text-slate-400">
-                          {issue.openedMinAgo}m · {issue.source}
+                          {issue.openedMinAgo}분 전 · {issue.source}
                         </div>
                       </div>
                       <div className="flex items-center justify-between text-xs text-slate-400">
-                        <span>Owner: {issue.owner}</span>
+                        <span>담당자: {issue.owner}</span>
                         <div className="flex gap-2">
-                          {issue.status !== "Resolved" && (
+                          {issue.status !== "해결됨" && (
                             <Button
                               size="sm"
                               variant="secondary"
                               className="bg-slate-800 text-slate-100 border border-slate-700"
                               onClick={() => resolveIssue(issue.id)}
                             >
-                              Resolve
+                              해결
                             </Button>
                           )}
                           <Button
                             size="sm"
                             className="bg-blue-500 text-black hover:bg-blue-400"
                           >
-                            Re-route
+                            경로변경
                           </Button>
                         </div>
                       </div>
@@ -885,12 +885,12 @@ const App: React.FC = () => {
             <section className="space-y-4">
               <div className="grid md:grid-cols-3 gap-4">
                 {[
-                  { label: "Orders / hr", value: "184", delta: "+8%" },
-                  { label: "Median prep time", value: "16m", delta: "-5%" },
-                  { label: "Assignment latency", value: "6m", delta: "-9%" },
-                  { label: "Pickup→Dropoff", value: "22m", delta: "+2%" },
-                  { label: "Success rate", value: "97.1%", delta: "+0.4%" },
-                  { label: "Cancellation", value: "1.8%", delta: "-0.3%" },
+                  { label: "시간당 주문", value: "184건", delta: "+8%" },
+                  { label: "평균 조리시간", value: "16분", delta: "-5%" },
+                  { label: "배차 대기시간", value: "6분", delta: "-9%" },
+                  { label: "픽업→배달완료", value: "22분", delta: "+2%" },
+                  { label: "배달 성공률", value: "97.1%", delta: "+0.4%" },
+                  { label: "취소율", value: "1.8%", delta: "-0.3%" },
                 ].map((metric) => (
                   <Card
                     key={metric.label}
@@ -921,14 +921,14 @@ const App: React.FC = () => {
               <Card className="bg-[#0f1629] border-slate-800/80">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base text-slate-200">
-                    Bottlenecks by zone (mock)
+                    지역별 병목 현황
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="grid md:grid-cols-3 gap-3">
                   {[
-                    { zone: "Downtown", issue: "Prep backlog", level: "High" },
-                    { zone: "Midtown", issue: "Rider idle", level: "Medium" },
-                    { zone: "Waterfront", issue: "Traffic delay", level: "Medium" },
+                    { zone: "강남", issue: "조리 지연", level: "높음" },
+                    { zone: "홍대", issue: "라이더 대기", level: "보통" },
+                    { zone: "여의도", issue: "교통 지연", level: "보통" },
                   ].map((row) => (
                     <div
                       key={row.zone}
